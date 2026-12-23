@@ -27,4 +27,12 @@ Start with native command options. Try the [Git status](recipes/git-status.md), 
 
 If common terminal commands still produce too much output, try the [Apache-2.0 RTK OSS edition](https://github.com/rtk-ai/rtk/blob/develop/docs/guide/resources/editions.md) as a separately installed tool. Use an upstream asset named `rtk-oss-<target>` and check its published checksum. Call `rtk` explicitly during a trial. The native command remains available. Record the exact tool version and edition with any measurements. Use the same recipe across models unless a repeatable result warrants a change.
 
+## Contributing
+
+GitHub loads the [pull request template](.github/pull_request_template.md) for new PRs. To enable the matching [commit template](.github/commit-template.txt) for this checkout, run the following command.
+
+```sh
+git config --local commit.template "$(git rev-parse --show-toplevel)/.github/commit-template.txt"
+```
+
 Licensed under [Apache-2.0](LICENSE).
