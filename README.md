@@ -1,6 +1,12 @@
 # Context Beaver
 
-Two skills for local Codex sessions on Linux. Save a private checkpoint when you want to resume in a fresh chat, or review a noisy command and propose a smaller, verified alternative.
+Context Beaver helps coding agents carry useful context into new sessions and improve how they work in each repository. The goal is to spend less time rereading logs and rediscovering decisions, and to make verified improvements reusable across tasks and models.
+
+## Approach
+
+- Let the harness handle sessions, compaction, and approvals. Keep the skills and checkpoint format portable across models.
+- Start with native commands and simple defaults. Let the agent adapt to the repo and turn proven, repeatable steps into small scripts only when needed.
+- Review why a change helps and what the tests preserve. Keep durable knowledge in existing repo docs and overwrite task checkpoints as work progresses.
 
 ## Get started
 
@@ -12,7 +18,7 @@ cd context-beaver
 ./setup /path/to/your/project
 ```
 
-`./setup` copies the two skills into the target Git worktree’s `.agents/skills/`. Rerunning it accepts identical copies and stops if an existing skill differs. Review the copied files before committing them to share with your team. To remove the installation, remove the two `conbeaver-*` directories it added.
+`./setup` copies the Context Beaver skills into the target Git worktree’s `.agents/skills/`. Rerunning it accepts identical copies and stops if an existing skill differs. Review the copied files before committing them to share with your team. To remove the installation, remove the copied directories listed in [skills](skills).
 
 Open a new Codex chat in your project and invoke the skill for the task.
 
@@ -21,17 +27,11 @@ Open a new Codex chat in your project and invoke the skill for the task.
 
 To try the skills in Context Beaver itself, open this checkout in Codex. Its [skill discovery directory](.agents/skills) links to the canonical [skill sources](skills). External projects get portable copies that work independently of this checkout. [Codex skill discovery](https://learn.chatgpt.com/docs/build-skills)
 
-## Approach
-
-- Let the harness handle sessions, compaction, and approvals. Keep the skills and checkpoint format portable across models.
-- Start with native commands and simple defaults. Let the agent adapt to the repo and turn proven, repeatable steps into small scripts only when needed.
-- Review why a change helps and what the tests preserve. Keep durable knowledge in existing repo docs and overwrite task checkpoints as work progresses.
-
 ## Support and optional tools
 
 The pilot supports **local Codex on Linux**. Checkpoints live under `${XDG_STATE_HOME:-$HOME/.local/state}/conbeaver/checkpoints/`, outside the checkout.
 
-The [Git status](recipes/git-status.md), [Go test](recipes/go-test.md), and [Hugo release](recipes/hugo-release-check.md) recipes run on demand. Use [ripgrep](https://github.com/BurntSushi/ripgrep) for text and [jq](https://jqlang.org/download/) for JSON as needed. [Go](https://go.dev/doc/install) and [Hugo](https://gohugo.io/installation/) are only needed for their respective workflows. If native shell output is still noisy, try the [Apache-2.0 RTK OSS edition](https://github.com/rtk-ai/rtk/blob/develop/docs/guide/resources/editions.md) as an optional standalone tool.
+The [Git status](recipes/git-status.md) and [Go test](recipes/go-test.md) recipes run on demand. Use [ripgrep](https://github.com/BurntSushi/ripgrep) for text and [jq](https://jqlang.org/download/) for JSON as needed. [Go](https://go.dev/doc/install) is only needed for the Go test recipe. If native shell output is still noisy, try the [Apache-2.0 RTK OSS edition](https://github.com/rtk-ai/rtk/blob/develop/docs/guide/resources/editions.md) as an optional standalone tool.
 
 ## Contributing
 
