@@ -1,6 +1,6 @@
 # Context Beaver
 
-Context Beaver helps coding agents carry useful context into new sessions and improve how they work in each repository. The goal is to spend less time rereading logs and rediscovering decisions, and to make verified improvements reusable across tasks and models.
+Context Beaver helps coding agents work more efficiently and use fewer tokens. It helps you find repeated work, noisy output, and gaps in handoffs, then turn verified fixes into reusable workflows.
 
 ## Approach
 
