@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+if [[ ${1:-} == --help || ${1:-} == -h ]]; then
+    printf 'Usage: %s <git-worktree>\nCopies Context Beaver skills into the worktree.\n' "${0##*/}"
+    exit 0
+fi
+
+if [[ $# != 1 ]]; then
+    printf 'Usage: %s <git-worktree>\n' "${0##*/}" >&2
+    exit 2
+fi
+
+source_root=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
+target_root=$(git -C "$1" rev-parse --show-toplevel)
+skills_dir="$target_root/.agents/skills"
+skills=(conbeaver-checkpoint conbeaver-workflow-review)
+pending=()
+
+if [[ -L "$target_root/.agents" || -L "$skills_dir" ]]; then
+    printf 'Choose a worktree with a real .agents/skills directory.\n' >&2
+    exit 1
+fi
+
+for name in "${skills[@]}"; do
+    source_skill="$source_root/skills/$name"
+    destination="$skills_dir/$name"
+    if [[ -e "$destination" || -L "$destination" ]]; then
+        if [[ "$source_skill" -ef "$destination" ]]; then
+            continue
+        fi
+        if [[ ! -L "$destination" && -d "$destination" ]] &&
+            diff -qr --no-dereference -- "$source_skill" "$destination" >/dev/null; then
+            continue
+        fi
+        printf 'Existing skill differs. Review or move it before rerunning setup.\n%s\n' "$destination" >&2
+        exit 1
+    fi
+    pending+=("$name")
+done
+
+if (( ${#pending[@]} )); then
+    mkdir -p -- "$skills_dir"
+    stage=$(mktemp -d -- "$skills_dir/.conbeaver-setup.XXXXXXXX")
+    trap 'rm -rf -- "$stage"' EXIT
+
+    for name in "${pending[@]}"; do
+        cp -R -- "$source_root/skills/$name" "$stage/$name"
+    done
+    for name in "${pending[@]}"; do
+        mv -nT -- "$stage/$name" "$skills_dir/$name"
+        if [[ -e "$stage/$name" ]]; then
+            printf 'Skill appeared during setup. Review it and rerun.\n%s/%s\n' "$skills_dir" "$name" >&2
+            exit 1
+        fi
+    done
+fi
+
+printf 'Context Beaver skills are ready in %s\nOpen a new Codex chat in %s\n' "$skills_dir" "$target_root"
