@@ -29,6 +29,8 @@ To try the skills in Context Beaver itself, open this checkout in Codex. Its [sk
 
 ## Support and optional tools
 
+Keep project-specific build and release instructions in the project that uses them. Context Beaver’s recipes are optional examples you can adapt.
+
 The pilot supports **local Codex on Linux**. Checkpoints live under `${XDG_STATE_HOME:-$HOME/.local/state}/conbeaver/checkpoints/`, outside the checkout.
 
 The [Git status](recipes/git-status.md) and [Go test](recipes/go-test.md) recipes run on demand. Use [ripgrep](https://github.com/BurntSushi/ripgrep) for text and [jq](https://jqlang.org/download/) for JSON as needed. [Go](https://go.dev/doc/install) is only needed for the Go test recipe. If native shell output is still noisy, try the [Apache-2.0 RTK OSS edition](https://github.com/rtk-ai/rtk/blob/develop/docs/guide/resources/editions.md) as an optional standalone tool.
