@@ -5,7 +5,7 @@ Context Beaver helps coding agents work more efficiently and use fewer tokens. I
 ## Approach
 
 - Let the harness handle sessions, compaction, and approvals. Keep the skills and checkpoint format portable across models.
-- Start with native commands and simple defaults. Let the agent adapt to the repo and turn proven, repeatable steps into small scripts only when needed.
+- Use RTK OSS for supported noisy commands and preserve native output when the workflow needs it. Let the agent adapt to the repo and automate proven, repeatable steps when needed.
 - Review why a change helps and what the tests preserve. Keep durable knowledge in existing repo docs and overwrite task checkpoints as work progresses.
 
 ## Get started
@@ -27,13 +27,13 @@ Open a new Codex chat in your project and invoke the skill for the task.
 
 To try the skills in Context Beaver itself, open this checkout in Codex. Its [skill discovery directory](.agents/skills) links to the canonical [skill sources](skills). External projects get portable copies that work independently of this checkout. [Codex skill discovery](https://learn.chatgpt.com/docs/build-skills)
 
-## Support and optional tools
+## Support and command output
 
-Keep project-specific build and release instructions in the project that uses them. Context Beaver’s recipes are optional examples you can adapt.
+Context Beaver supports **local Codex on Linux**. Checkpoints live under `${XDG_STATE_HOME:-$HOME/.local/state}/conbeaver/checkpoints/`, outside the checkout. Setup and checkpointing only need the tools listed above.
 
-The pilot supports **local Codex on Linux**. Checkpoints live under `${XDG_STATE_HOME:-$HOME/.local/state}/conbeaver/checkpoints/`, outside the checkout.
+For noisy commands, use the Apache-2.0 **RTK OSS** build. Download the `rtk-oss` asset for your Linux architecture, verify its published checksum, and put `rtk` on your `PATH`. Try `rtk git status` for a supported command. [RTK releases](https://github.com/rtk-ai/rtk/releases) · [RTK OSS editions and installation](https://github.com/rtk-ai/rtk/blob/develop/docs/guide/resources/editions.md)
 
-The [Git status](recipes/git-status.md) and [Go test](recipes/go-test.md) recipes run on demand. Use [ripgrep](https://github.com/BurntSushi/ripgrep) for text and [jq](https://jqlang.org/download/) for JSON as needed. [Go](https://go.dev/doc/install) is only needed for the Go test recipe. If native shell output is still noisy, try the [Apache-2.0 RTK OSS edition](https://github.com/rtk-ai/rtk/blob/develop/docs/guide/resources/editions.md) as an optional standalone tool.
+Use the native command when you need exact diagnostics, machine-readable output, or a command RTK does not handle. The workflow-review skill checks that a shorter command preserves the result, exit status, and diagnostics you need. Keep build and release instructions with the project that uses them.
 
 ## Contributing
 
