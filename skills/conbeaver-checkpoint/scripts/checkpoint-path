@@ -1,0 +1,54 @@
+#!/bin/sh
+set -eu
+
+if [ "$#" -ne 1 ]; then
+    printf 'Usage: %s <task-slug>\n' "${0##*/}" >&2
+    exit 2
+fi
+
+case "$1" in
+    ''|*[!abcdefghijklmnopqrstuvwxyz0123456789-]*)
+        printf 'Use a task slug with lowercase letters, digits, and hyphens.\n' >&2
+        exit 2
+        ;;
+esac
+
+root=$(git rev-parse --show-toplevel)
+
+case "${XDG_CONFIG_HOME:-}" in
+    /*) config_root=$XDG_CONFIG_HOME ;;
+    *) config_root="$HOME/.config" ;;
+esac
+config="$config_root/conbeaver/state-dir"
+
+if [ -n "${CONBEAVER_STATE_DIR:-}" ]; then
+    state_dir=$CONBEAVER_STATE_DIR
+elif [ -f "$config" ]; then
+    state_dir=
+    IFS= read -r state_dir < "$config" || :
+else
+    case "${XDG_STATE_HOME:-}" in
+        /*) state_dir="$XDG_STATE_HOME/conbeaver" ;;
+        *)
+            case "$(uname -s)" in
+                Darwin) state_dir="$HOME/Library/Application Support/Context Beaver" ;;
+                *) state_dir="$HOME/.local/state/conbeaver" ;;
+            esac
+            ;;
+    esac
+fi
+
+case "$state_dir" in
+    /*) ;;
+    *)
+        printf 'Set CONBEAVER_STATE_DIR or %s to an absolute directory.\n' "$config" >&2
+        exit 1
+        ;;
+esac
+
+if command -v sha256sum >/dev/null 2>&1; then
+    digest=$(printf '%s' "$root" | sha256sum)
+else
+    digest=$(printf '%s' "$root" | shasum -a 256)
+fi
+printf '%s/checkpoints/%s/%s.md\n' "${state_dir%/}" "${digest%% *}" "$1"

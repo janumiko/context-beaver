@@ -30,7 +30,8 @@ for name in "${skills[@]}"; do
             continue
         fi
         if [[ ! -L "$destination" && -d "$destination" ]] &&
-            diff -qr --no-dereference -- "$source_skill" "$destination" >/dev/null; then
+            links=$(find "$destination" -type l -print) && [[ -z "$links" ]] &&
+            diff -qr "$source_skill" "$destination" >/dev/null; then
             continue
         fi
         printf 'Existing skill differs. Review or move it before rerunning setup.\n%s\n' "$destination" >&2
@@ -39,16 +40,16 @@ for name in "${skills[@]}"; do
     pending+=("$name")
 done
 
-if (( ${#pending[@]} )); then
-    mkdir -p -- "$skills_dir"
-    stage=$(mktemp -d -- "$skills_dir/.conbeaver-setup.XXXXXXXX")
+if [[ ${pending[0]+ready} ]]; then
+    mkdir -p "$skills_dir"
+    stage=$(mktemp -d "$skills_dir/.conbeaver-setup.XXXXXXXX")
     trap 'rm -rf -- "$stage"' EXIT
 
     for name in "${pending[@]}"; do
-        cp -R -- "$source_root/skills/$name" "$stage/$name"
+        cp -pR "$source_root/skills/$name" "$stage/$name"
     done
     for name in "${pending[@]}"; do
-        mv -nT -- "$stage/$name" "$skills_dir/$name"
+        mv -n "$stage/$name" "$skills_dir/"
         if [[ -e "$stage/$name" ]]; then
             printf 'Skill appeared during setup. Review it and rerun.\n%s/%s\n' "$skills_dir" "$name" >&2
             exit 1

@@ -10,7 +10,7 @@ Context Beaver helps coding agents work more efficiently and use fewer tokens. I
 
 ## Get started
 
-Install [Codex](https://learn.chatgpt.com/docs/app) and [Git](https://git-scm.com/downloads). Setup uses Bash, GNU coreutils, and diffutils. On Debian or Ubuntu, install the shell dependencies with `sudo apt install bash git coreutils diffutils`. Use a Git build with SHA-256 repository support for this clone.
+Install [Codex](https://learn.chatgpt.com/docs/app) and [Git](https://git-scm.com/downloads). Setup uses Bash and the standard shell tools on Linux and macOS. Checkpoint paths use `sha256sum` or `shasum`. Use a Git build with SHA-256 repository support for this clone.
 
 ```sh
 git clone https://github.com/janumiko/context-beaver.git
@@ -27,11 +27,17 @@ Open a new Codex chat in your project and invoke the skill for the task.
 
 To try the skills in Context Beaver itself, open this checkout in Codex. Its [skill discovery directory](.agents/skills) links to the canonical [skill sources](skills). External projects get portable copies that work independently of this checkout. [Codex skill discovery](https://learn.chatgpt.com/docs/build-skills)
 
+## Checkpoint storage
+
+Checkpoints are stored outside the checkout by default. Choose a directory on any machine by setting `CONBEAVER_STATE_DIR` in the environment Codex runs in. For desktop launches, you can instead put one absolute directory path on a single line in `~/.config/conbeaver/state-dir` (or `$XDG_CONFIG_HOME/conbeaver/state-dir` when set). Use a path such as `/absolute/path/to/beaver-state` in that file. The environment variable takes precedence.
+
+If neither is set, Context Beaver uses `$XDG_STATE_HOME/conbeaver` when available, `~/.local/state/conbeaver` on Linux, and `~/Library/Application Support/Context Beaver` on macOS. The skill adds `checkpoints/` and a worktree-specific directory under the selected location. Existing checkpoints can still be opened by their saved path.
+
 ## Support and command output
 
-Context Beaver supports **local Codex on Linux**. Checkpoints live under `${XDG_STATE_HOME:-$HOME/.local/state}/conbeaver/checkpoints/`, outside the checkout. Setup and checkpointing only need the tools listed above.
+Context Beaver is designed for local Codex on Linux and macOS.
 
-For noisy commands, use the Apache-2.0 **RTK OSS** build. Download the `rtk-oss` asset for your Linux architecture, verify its published checksum, and put `rtk` on your `PATH`. Try `rtk git status` for a supported command. [RTK releases](https://github.com/rtk-ai/rtk/releases) · [RTK OSS editions and installation](https://github.com/rtk-ai/rtk/blob/develop/docs/guide/resources/editions.md)
+For noisy commands, use the Apache-2.0 **RTK OSS** build. Download the `rtk-oss` asset for your operating system and architecture, verify its published checksum, and put `rtk` on your `PATH`. Try `rtk git status` for a supported command. [RTK releases](https://github.com/rtk-ai/rtk/releases) · [RTK OSS editions and installation](https://github.com/rtk-ai/rtk/blob/develop/docs/guide/resources/editions.md)
 
 Use the native command when you need exact diagnostics, machine-readable output, or a command RTK does not handle. The workflow-review skill checks that a shorter command preserves the result, exit status, and diagnostics you need. Keep build and release instructions with the project that uses them.
 
