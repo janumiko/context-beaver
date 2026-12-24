@@ -1,16 +1,18 @@
 # Context Beaver
 
-Context Beaver helps coding agents work more efficiently and use fewer tokens. It helps you find repeated work, noisy output, and gaps in handoffs, then turn verified fixes into reusable workflows.
+Context Beaver helps coding agents work more efficiently, use fewer tokens, and carry useful knowledge between sessions, agents, and models.
 
 ## Approach
 
-- Let the harness handle sessions, compaction, and approvals. Keep the skills and checkpoint format portable across models.
-- Use RTK OSS for supported noisy commands and preserve native output when the workflow needs it. Let the agent adapt to the repo and automate proven, repeatable steps when needed.
-- Review why a change helps and what the tests preserve. Keep durable knowledge in existing repo docs and overwrite task checkpoints as work progresses.
+- **Work with the harness.** Let the harness handle sessions, compaction, approvals, and its own features.
+- **Adapt to the project.** Use skills to improve recurring workflows and build reusable project-specific solutions. Choose tools based on what works, not a prescribed toolchain.
+- **Keep humans in the loop.** Use Plan mode or an equivalent planning workflow to review and verify improvements before adopting them. Keep decisions and proven workflows transferable between agents.
 
 ## Get started
 
-Install [Codex](https://learn.chatgpt.com/docs/app) and [Git](https://git-scm.com/downloads). Setup uses Bash and the standard shell tools on Linux and macOS. Checkpoint paths use `sha256sum` or `shasum`. Use a Git build with SHA-256 repository support for this clone.
+Context Beaver provides portable skills. Install them using your harness's skill discovery mechanism.
+
+For harnesses that discover skills in `.agents/skills/`, use the setup helper on Linux or macOS. It requires Bash, standard shell tools, and [Git](https://git-scm.com/downloads) with SHA-256 repository support.
 
 ```sh
 git clone https://github.com/janumiko/context-beaver.git
@@ -18,35 +20,38 @@ cd context-beaver
 ./setup /path/to/your/project
 ```
 
-`./setup` copies the Context Beaver skills into the target Git worktree’s `.agents/skills/`. Rerunning it accepts identical copies and stops if an existing skill differs. Review the copied files before committing them to share with your team. To remove the installation, remove the copied directories listed in [skills](skills).
+Setup copies the skills into your Git worktree. Rerunning it accepts identical copies and stops if an existing skill differs. For harnesses using another discovery path, copy the directories from [skills](https://github.com/janumiko/context-beaver/blob/main/skills) into that path instead.
 
-Open a new Codex chat in your project and invoke the skill for the task.
+## Skills
 
-- **`$conbeaver-checkpoint`** saves or resumes a short handoff with the verified state and next action.
-- **`$conbeaver-workflow-review`** runs in Plan mode. It compares a real command before and after, checks that the diagnostic and exit status survive, and proposes a small diff for review.
+- **`conbeaver-checkpoint`** saves or resumes a concise handoff with verified progress and the next action.
+- **`conbeaver-workflow-review`** reviews an existing workflow, verifies an improvement, and proposes a reusable change for human review.
 
-To try the skills in Context Beaver itself, open this checkout in Codex. Its [skill discovery directory](.agents/skills) links to the canonical [skill sources](skills). External projects get portable copies that work independently of this checkout. [Codex skill discovery](https://learn.chatgpt.com/docs/build-skills)
+Invoke the skills using your harness's preferred mechanism. Adapt the resulting workflows to the project and document durable knowledge there.
 
 ## Checkpoint storage
 
-Checkpoints are stored outside the checkout by default. Choose a directory on any machine by setting `CONBEAVER_STATE_DIR` in the environment Codex runs in. For desktop launches, you can instead put one absolute directory path on a single line in `~/.config/conbeaver/state-dir` (or `$XDG_CONFIG_HOME/conbeaver/state-dir` when set). Use a path such as `/absolute/path/to/beaver-state` in that file. The environment variable takes precedence.
+Checkpoints live outside the Git worktree. The path helper requires `sha256sum` or `shasum`.
 
-If neither is set, Context Beaver uses `$XDG_STATE_HOME/conbeaver` when available, `~/.local/state/conbeaver` on Linux, and `~/Library/Application Support/Context Beaver` on macOS. The skill adds `checkpoints/` and a worktree-specific directory under the selected location. Existing checkpoints can still be opened by their saved path.
+Choose a storage location using:
 
-## Support and command output
+1. The `CONBEAVER_STATE_DIR` environment variable.
+2. An absolute path on one line in `~/.config/conbeaver/state-dir` (or `$XDG_CONFIG_HOME/conbeaver/state-dir`).
 
-Context Beaver is designed for local Codex on Linux and macOS.
+If neither is configured, the default is:
 
-For noisy commands, use the Apache-2.0 **RTK OSS** build. Download the `rtk-oss` asset for your operating system and architecture, verify its published checksum, and put `rtk` on your `PATH`. Try `rtk git status` for a supported command. [RTK releases](https://github.com/rtk-ai/rtk/releases) · [RTK OSS editions and installation](https://github.com/rtk-ai/rtk/blob/develop/docs/guide/resources/editions.md)
+- `$XDG_STATE_HOME/conbeaver`, when set to an absolute path.
+- Linux: `~/.local/state/conbeaver`.
+- macOS: `~/Library/Application Support/Context Beaver`.
 
-Use the native command when you need exact diagnostics, machine-readable output, or a command RTK does not handle. The workflow-review skill checks that a shorter command preserves the result, exit status, and diagnostics you need. Keep build and release instructions with the project that uses them.
+Checkpoints are separated by worktree under the selected location. Existing checkpoints can still be opened by their saved path.
 
 ## Contributing
 
-GitHub loads the [PR template](.github/pull_request_template.md). To enable the [commit template](.github/commit-template.txt) for this checkout, run the following command.
+Use the [PR template](https://github.com/janumiko/context-beaver/blob/main/.github/pull_request_template.md). Enable the [commit template](https://github.com/janumiko/context-beaver/blob/main/.github/commit-template.txt) for this checkout:
 
 ```sh
 git config --local commit.template "$(git rev-parse --show-toplevel)/.github/commit-template.txt"
 ```
 
-[Apache-2.0](LICENSE)
+[Apache-2.0](https://github.com/janumiko/context-beaver/blob/main/LICENSE)
